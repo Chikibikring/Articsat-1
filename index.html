@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор орбиты: ArcticSat-1</title>
+<meta name="claude:search" content="Интерактивный калькулятор круговой орбиты спутника. Вводишь высоту перигея и апогея, получаешь скорость, период обращения и наибольшее время пролёта над станцией. Есть готовые режимы для ArcticSat-1, схема видимости и график зависимости периода от высоты. Школьный проект по физике, 10 класс.">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--mut:#5b6b85;--acc:#1f5fbf;--acc2:#e07a1f;--line:#d5dded;--ok:#1d7a46;--bad:#b3261e;--earth:#2d7fd1;--land:#6bbf8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1426;--card:#13203a;--ink:#e8eefb;--mut:#9fb0cf;--acc:#6aa5ff;--acc2:#ffa24d;--line:#27385c;--ok:#5fd592;--bad:#ff8a80;--earth:#2d7fd1;--land:#6bbf8a}}
+:root[data-theme="dark"]{--bg:#0b1426;--card:#13203a;--ink:#e8eefb;--mut:#9fb0cf;--acc:#6aa5ff;--acc2:#ffa24d;--line:#27385c;--ok:#5fd592;--bad:#ff8a80}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0 .1em}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:8px 14px;cursor:pointer}
+button.on,button:active{background:var(--acc);color:#fff}
+.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+label{display:block;font-size:.8rem;color:var(--mut)}
+input{width:100%;font:inherit;font-size:1.1rem;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+#msg{min-height:1.3em;margin:8px 0 0;font-size:.9rem;color:var(--bad)}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.r{background:var(--bg);border-radius:10px;padding:10px}
+.r b{display:block;font-size:1.5rem;color:var(--acc)}
+.r.hl b{color:var(--acc2)}
+.r span{font-size:.8rem;color:var(--mut)}
+svg{width:100%;height:auto;display:block}
+.frm{font-family:Georgia,"Times New Roman",serif;line-height:1.9;font-size:1rem}
+.note{font-size:.82rem;color:var(--mut)}
+details summary{cursor:pointer;font-weight:600}
+@media(max-width:480px){.inputs{grid-template-columns:1fr 1fr}.inputs div:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<h1>Калькулятор орбиты спутника</h1>
+<p class="sub">К проекту «Движение спутника ArcticSat-1 вокруг Земли и его пролёт над Архангельском» · Дружинин А. О., МБОУ СШ № 20</p>
+
+<div class="card">
+<div class="presets">
+<button id="p1" type="button">ArcticSat-1: старт 2024</button>
+<button id="p2" type="button">ArcticSat-1: финал 2026</button>
+<button id="p3" type="button">МКС (≈ 420 км)</button>
+</div>
+<div class="inputs">
+<div><label for="hp">Перигей, км</label><input id="hp" type="number" inputmode="decimal" step="any" value="475"></div>
+<div><label for="ha">Апогей, км</label><input id="ha" type="number" inputmode="decimal" step="any" value="497"></div>
+<div><label for="el">Мин. угол над горизонтом, °</label><input id="el" type="number" inputmode="decimal" step="any" value="0"></div>
+</div>
+<p id="msg" role="status"></p>
+</div>
+
+<div class="card">
+<div class="res">
+<div class="r"><b id="o-h">—</b><span>средняя высота, км</span></div>
+<div class="r"><b id="o-v">—</b><span>скорость v, км/с</span></div>
+<div class="r"><b id="o-T">—</b><span>период обращения T, мин</span></div>
+<div class="r"><b id="o-n">—</b><span>оборотов в сутки</span></div>
+<div class="r hl"><b id="o-psi">—</b><span>полуугол видимости ψ, °</span></div>
+<div class="r hl"><b id="o-t">—</b><span>наибольшее время пролёта t, мин</span></div>
+</div>
+</div>
+
+<div class="card">
+<b>Схема видимости</b>
+<svg id="sch" viewBox="-170 -190 340 250" role="img" aria-label="Схема: Земля, орбита и дуга, на которой спутник виден из станции"></svg>
+<p class="note">Масштаб радиусов настоящий. Оранжевая дуга — часть орбиты, где спутник виден из станции на Земле (при пролёте прямо над ней).</p>
+</div>
+
+<div class="card">
+<b>Период обращения и высота</b>
+<svg id="chart" viewBox="0 0 340 190" role="img" aria-label="График зависимости периода от высоты"></svg>
+<p class="note">Чем ниже орбита, тем меньше период. Точка — ваш расчёт.</p>
+</div>
+
+<div class="card">
+<details>
+<summary>Формулы и допущения</summary>
+<div class="frm">
+r = R + h, где h = (h<sub>п</sub> + h<sub>а</sub>) / 2<br>
+v = √(GM / r)<br>
+T = 2π·√(r³ / GM)<br>
+ψ = arccos(R·cos e / r) − e<br>
+t = (2ψ / 360°) · T
+</div>
+<p class="note">GM = 398 600,44 км³/с², R = 6378,137 км (экваториальный радиус, как в базах данных спутников). Орбита принята круговой со средней высотой: для периода это точно (нужна большая полуось), для скорости — приближение. Время пролёта — наибольшее, при прохождении прямо над станцией; вращение Земли не учитывается. Реальные антенны принимают сигнал с угла 5–10° над горизонтом — введите его и увидите, как сократится окно.</p>
+</details>
+</div>
+<p class="note">Высоты ArcticSat-1: база R4UAB (старт), база SONIKS (финал). Расчёты приближённые, школьного уровня.</p>
+</main>
+<script>
+(function(){
+var GM=398600.44,R=6378.137,$=function(i){return document.getElementById(i)};
+var rad=Math.PI/180;
+function f(x,d){return x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function period(h){var r=R+h;return 2*Math.PI*Math.sqrt(r*r*r/GM)/60}
+function calc(){
+ var hp=parseFloat($('hp').value),ha=parseFloat($('ha').value),e=parseFloat($('el').value);
+ if(isNaN(e))e=0;
+ var m=$('msg'),ids=['o-h','o-v','o-T','o-n','o-psi','o-t'];
+ var err='';
+ if(isNaN(hp)||isNaN(ha))err='Введите высоты перигея и апогея.';
+ else if(hp<100||ha>2000)err='Высота должна быть от 100 до 2000 км.';
+ else if(ha<hp)err='Апогей не может быть ниже перигея.';
+ else if(e<0||e>60)err='Угол над горизонтом: от 0 до 60°.';
+ m.textContent=err;
+ if(err){ids.forEach(function(i){$(i).textContent='—'});return}
+ var h=(hp+ha)/2,r=R+h,v=Math.sqrt(GM/r),T=period(h);
+ var psi=Math.acos(R*Math.cos(e*rad)/r)/rad-e;
+ if(psi<=0){$('msg').textContent='При таком угле спутник не виден.';psi=0}
+ var t=2*psi/360*T;
+ $('o-h').textContent=f(h,1);$('o-v').textContent=f(v,2);$('o-T').textContent=f(T,1);
+ $('o-n').textContent=f(1440/T,1);$('o-psi').textContent=f(psi,1);$('o-t').textContent=f(t,1);
+ scheme(r,psi,e);chart(h,T);
+}
+function pt(a,rr){return [rr*Math.cos(a*rad),rr*Math.sin(a*rad)]}
+function scheme(r,psi,e){
+ var k=100/R,ro=r*k,top=-90,s='';
+ s+='<circle r="100" fill="var(--earth)"/>';
+ s+='<path d="M-60 -35 Q-30 -55 0 -42 T 55 -50" stroke="var(--land)" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/>';
+ s+='<circle r="'+ro+'" fill="none" stroke="var(--mut)" stroke-dasharray="3 3"/>';
+ var a1=top-psi,a2=top+psi,p1=pt(a1,ro),p2=pt(a2,ro),st=[0,-100];
+ if(psi>0){
+  s+='<path d="M'+p1[0]+' '+p1[1]+' A'+ro+' '+ro+' 0 0 1 '+p2[0]+' '+p2[1]+'" fill="none" stroke="var(--acc2)" stroke-width="4" stroke-linecap="round"/>';
+  s+='<line x1="0" y1="-100" x2="'+p1[0]+'" y2="'+p1[1]+'" stroke="var(--acc2)" stroke-width="1"/>';
+  s+='<line x1="0" y1="-100" x2="'+p2[0]+'" y2="'+p2[1]+'" stroke="var(--acc2)" stroke-width="1"/>';
+ }
+ s+='<line x1="-70" y1="-100" x2="70" y2="-100" stroke="var(--ink)" stroke-width="1" opacity=".6"/>';
+ s+='<circle cx="0" cy="-100" r="3.5" fill="var(--bad)"/>';
+ s+='<text x="8" y="-103" font-size="10" fill="var(--ink)">станция (Архангельск)</text>';
+ var sp=pt(top+psi*0.55,ro);
+ s+='<rect x="'+(sp[0]-6)+'" y="'+(sp[1]-3)+'" width="12" height="6" fill="var(--ink)" rx="1"/>';
+ s+='<text x="0" y="4" font-size="12" fill="#fff" text-anchor="middle">Земля</text>';
+ s+='<text x="0" y="'+(ro+16)+'" font-size="10" fill="var(--mut)" text-anchor="middle">орбита, 2ψ = '+f(2*psi,1)+'°</text>';
+ $('sch').innerHTML=s;
+}
+function chart(h,T){
+ var W=340,H=190,l=40,b=28,t=10,rt=10,h0=100,h1=1000,T0=84,T1=106;
+ function X(x){return l+(x-h0)/(h1-h0)*(W-l-rt)}
+ function Y(y){return H-b-(y-T0)/(T1-T0)*(H-b-t)}
+ var s='',i,d='';
+ for(i=T0;i<=T1;i+=6){s+='<line x1="'+l+'" x2="'+(W-rt)+'" y1="'+Y(i)+'" y2="'+Y(i)+'" stroke="var(--line)"/><text x="'+(l-5)+'" y="'+(Y(i)+3)+'" font-size="9" fill="var(--mut)" text-anchor="end">'+i+'</text>'}
+ for(i=200;i<=1000;i+=200){s+='<text x="'+X(i)+'" y="'+(H-b+13)+'" font-size="9" fill="var(--mut)" text-anchor="middle">'+i+'</text>'}
+ for(i=h0;i<=h1;i+=25){d+=(i===h0?'M':'L')+X(i).toFixed(1)+' '+Y(period(i)).toFixed(1)}
+ s+='<path d="'+d+'" fill="none" stroke="var(--acc)" stroke-width="2"/>';
+ var hx=Math.min(Math.max(h,h0),h1),ty=Math.min(Math.max(T,T0),T1);
+ s+='<circle cx="'+X(hx)+'" cy="'+Y(ty)+'" r="5" fill="var(--acc2)"/>';
+ s+='<text x="'+((l+W)/2)+'" y="'+(H-3)+'" font-size="10" fill="var(--mut)" text-anchor="middle">высота h, км</text>';
+ s+='<text x="12" y="'+(H/2)+'" font-size="10" fill="var(--mut)" text-anchor="middle" transform="rotate(-90 12 '+(H/2)+')">T, мин</text>';
+ $('chart').innerHTML=s;
+}
+function set(a,b,n){$('hp').value=a;$('ha').value=b;['p1','p2','p3'].forEach(function(i){$(i).className=''});$(n).className='on';calc()}
+$('p1').onclick=function(){set(475,497,'p1')};
+$('p2').onclick=function(){set(136.54,149.98,'p2')};
+$('p3').onclick=function(){set(415,420,'p3')};
+['hp','ha','el'].forEach(function(i){$(i).addEventListener('input',function(){['p1','p2','p3'].forEach(function(j){$(j).className=''});calc()})});
+$('p1').className='on';calc();
+})();
+</script>
+</body>
+</html>
