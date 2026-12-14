@@ -133,7 +133,7 @@ function scheme(r,psi,e){
  }
  s+='<line x1="-70" y1="-100" x2="70" y2="-100" stroke="var(--ink)" stroke-width="1" opacity=".6"/>';
  s+='<circle cx="0" cy="-100" r="3.5" fill="var(--bad)"/>';
- s+='<text x="8" y="-103" font-size="10" fill="var(--ink)">станция (Архангельск)</text>';
+ s+='<text x="0" y="'+(-ro-12)+'" font-size="11" fill="var(--ink)" text-anchor="middle">станция (Архангельск)</text>';
  var sp=pt(top+psi*0.55,ro);
  s+='<rect x="'+(sp[0]-6)+'" y="'+(sp[1]-3)+'" width="12" height="6" fill="var(--ink)" rx="1"/>';
  s+='<text x="0" y="4" font-size="12" fill="#fff" text-anchor="middle">Земля</text>';
@@ -141,13 +141,13 @@ function scheme(r,psi,e){
  $('sch').innerHTML=s;
 }
 function chart(h,T){
- var W=340,H=190,l=40,b=28,t=10,rt=10,h0=100,h1=1000,T0=84,T1=106;
+ var W=340,H=190,l=40,b=28,t=10,rt=10,h0=100,h1=2000,T0=84,T1=132;
  function X(x){return l+(x-h0)/(h1-h0)*(W-l-rt)}
  function Y(y){return H-b-(y-T0)/(T1-T0)*(H-b-t)}
  var s='',i,d='';
- for(i=T0;i<=T1;i+=6){s+='<line x1="'+l+'" x2="'+(W-rt)+'" y1="'+Y(i)+'" y2="'+Y(i)+'" stroke="var(--line)"/><text x="'+(l-5)+'" y="'+(Y(i)+3)+'" font-size="9" fill="var(--mut)" text-anchor="end">'+i+'</text>'}
- for(i=200;i<=1000;i+=200){s+='<text x="'+X(i)+'" y="'+(H-b+13)+'" font-size="9" fill="var(--mut)" text-anchor="middle">'+i+'</text>'}
- for(i=h0;i<=h1;i+=25){d+=(i===h0?'M':'L')+X(i).toFixed(1)+' '+Y(period(i)).toFixed(1)}
+ for(i=T0;i<=T1;i+=8){s+='<line x1="'+l+'" x2="'+(W-rt)+'" y1="'+Y(i)+'" y2="'+Y(i)+'" stroke="var(--line)"/><text x="'+(l-5)+'" y="'+(Y(i)+3)+'" font-size="9" fill="var(--mut)" text-anchor="end">'+i+'</text>'}
+ for(i=500;i<=2000;i+=500){s+='<text x="'+X(i)+'" y="'+(H-b+13)+'" font-size="9" fill="var(--mut)" text-anchor="middle">'+i+'</text>'}
+ for(i=h0;i<=h1;i+=50){d+=(i===h0?'M':'L')+X(i).toFixed(1)+' '+Y(period(i)).toFixed(1)}
  s+='<path d="'+d+'" fill="none" stroke="var(--acc)" stroke-width="2"/>';
  var hx=Math.min(Math.max(h,h0),h1),ty=Math.min(Math.max(T,T0),T1);
  s+='<circle cx="'+X(hx)+'" cy="'+Y(ty)+'" r="5" fill="var(--acc2)"/>';
